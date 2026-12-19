@@ -26,193 +26,280 @@ st.set_page_config(
 )
 
 # ---------------------------------------------------------------------------
-# Styling
-# Palette: ink #172033 · paper #F3F4F0 · cheque green #1D6F4A · stamp amber #9A5B0B
-# Type: IBM Plex Sans for interface text, IBM Plex Mono for cheque numbers
+# Day / Night themes
 # ---------------------------------------------------------------------------
-CUSTOM_CSS = """
-<style>
-    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+if "dark_mode" not in st.session_state:
+    st.session_state.dark_mode = False
 
-    :root {
-        --ink: #172033;
-        --paper: #F3F4F0;
-        --card: #FFFFFF;
-        --line: #DCDFD6;
-        --muted: #5F6B7A;
-        --green: #1D6F4A;
-        --green-bg: #E4F2EA;
-        --amber: #8A5008;
-        --amber-bg: #FBF0DC;
-        --red: #A63128;
-        --red-bg: #FBE7E4;
-        --blue: #214E8F;
-        --blue-bg: #E6EEF9;
-    }
+THEMES = {
+    "light": {
+        "scheme": "light",
+        "bg1": "#E8EFFC", "bg2": "#F6F9FE",
+        "card": "#FFFFFF", "text": "#0F1B3D", "muted": "#5B6B8C",
+        "line": "#D8E2F4", "input": "#FFFFFF", "soft": "#F2F6FE",
+        "accent": "#1D6BF3", "head1": "#0F3F94", "head2": "#1B5FD1",
+        "side1": "#0A1F4D", "side2": "#0D2D6E",
+        "green": "#0E8A5E", "green-bg": "#E2F6EC",
+        "amber": "#8F560A", "amber-bg": "#FDF1DA",
+        "red": "#B3261E", "red-bg": "#FCE8E6",
+        "blue-bg": "#E3EDFD", "shadow": "rgba(15, 45, 110, 0.08)",
+        "k1": "#EAF2FF", "k2": "#E5F8EE", "k3": "#EFEBFE", "k4": "#FFF5E1",
+        "i1": "#CFE1FF", "i2": "#C4EFDA", "i3": "#DDD5FB", "i4": "#FCE7B2",
+    },
+    "dark": {
+        "scheme": "dark",
+        "bg1": "#080E1D", "bg2": "#0E1730",
+        "card": "#111B33", "text": "#E7EDFB", "muted": "#9AA9CA",
+        "line": "#22325A", "input": "#0B1530", "soft": "#0D1833",
+        "accent": "#3B82F6", "head1": "#123A86", "head2": "#1D63D8",
+        "side1": "#050A18", "side2": "#091431",
+        "green": "#34D399", "green-bg": "rgba(52, 211, 153, 0.14)",
+        "amber": "#FBBF24", "amber-bg": "rgba(251, 191, 36, 0.13)",
+        "red": "#F87171", "red-bg": "rgba(248, 113, 113, 0.14)",
+        "blue-bg": "rgba(59, 130, 246, 0.18)", "shadow": "rgba(0, 0, 0, 0.35)",
+        "k1": "#12244A", "k2": "#102A27", "k3": "#1D1B40", "k4": "#2A2415",
+        "i1": "#1E3B73", "i2": "#14473A", "i3": "#32296E", "i4": "#5A4615",
+    },
+}
+_theme = THEMES["dark" if st.session_state.dark_mode else "light"]
+THEME_VARS = (
+    "<style>:root{"
+    + "".join(f"--{k}:{v};" for k, v in _theme.items() if k != "scheme")
+    + f"color-scheme:{_theme['scheme']};"
+    + "}</style>"
+)
+DARK_EXTRA = """
+<style>
+    [data-testid="stDataFrame"] { filter: invert(0.92) hue-rotate(180deg); }
+    [data-testid="stImage"] img { opacity: 0.95; }
+</style>
+"""
+
+BASE_CSS = """
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap');
 
     .stApp, .stApp input, .stApp textarea, .stApp button, .stApp select {
-        font-family: 'IBM Plex Sans', system-ui, sans-serif;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
     }
-    .stApp { background: var(--paper); color: var(--ink); }
-
-    /* Hide default Streamlit chrome, keep the sidebar toggle */
+    .stApp {
+        background: linear-gradient(160deg, var(--bg1) 0%, var(--bg2) 70%);
+        color: var(--text);
+    }
     #MainMenu, footer { visibility: hidden; }
     [data-testid="stHeader"] { background: transparent; }
-    .block-container { padding-top: 2rem; padding-bottom: 3rem; max-width: 1280px; }
+    [data-testid="stToolbar"], [data-testid="stToolbar"] * { color: var(--text); }
+    .block-container { padding-top: 1.6rem; padding-bottom: 3rem; max-width: 1320px; }
 
-    /* ---------- Sidebar ---------- */
+    /* Text colour in the main area follows the theme */
+    [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMarkdownContainer"] li,
+    [data-testid="stWidgetLabel"] p,
+    [data-testid="stCaptionContainer"] { color: var(--text); }
+    [data-testid="stCaptionContainer"] { color: var(--muted); }
+    h1, h2, h3, h4 { color: var(--text); }
+
+    /* ---------- Sidebar (navy in both modes) ---------- */
     [data-testid="stSidebar"] {
-        background: #FFFFFF;
-        border-right: 1px solid var(--line);
+        background: linear-gradient(180deg, var(--side1) 0%, var(--side2) 100%);
+        border-right: 1px solid rgba(255,255,255,0.08);
     }
-    [data-testid="stSidebar"] .block-container,
-    [data-testid="stSidebarUserContent"] { padding-top: 1.2rem; }
+    [data-testid="stSidebar"] * { color: #FFFFFF !important; }
+    [data-testid="stSidebar"] [data-testid="stSidebarUserContent"] { padding-top: 1rem; }
 
-    .brand { padding: 4px 4px 18px 4px; }
-    .brand-name {
-        font-size: 1.45rem; font-weight: 700; letter-spacing: -0.02em; color: var(--ink);
-    }
-    .brand-tag { font-size: 0.84rem; color: var(--muted); margin-top: 2px; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 4px 2px 18px 2px; }
+    .brand-name { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-name .ai { color: #5FA0FF !important; }
+    .brand-tag { font-size: 0.74rem; opacity: 0.8; margin-top: 3px; }
 
-    [data-testid="stSidebar"] div[role="radiogroup"] { gap: 2px; }
+    [data-testid="stSidebar"] div[role="radiogroup"] { gap: 4px; }
     [data-testid="stSidebar"] div[role="radiogroup"] label {
-        padding: 9px 12px;
-        border-radius: 8px;
-        width: 100%;
-        cursor: pointer;
-        transition: background 0.15s ease;
+        padding: 11px 14px; border-radius: 10px; width: 100%;
+        cursor: pointer; transition: background 0.15s ease;
     }
     [data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child { display: none; }
-    [data-testid="stSidebar"] div[role="radiogroup"] label:hover { background: #F1F3EE; }
+    [data-testid="stSidebar"] div[role="radiogroup"] label:hover { background: rgba(255,255,255,0.09); }
     [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
-        background: var(--ink);
+        background: linear-gradient(90deg, #1D6BF3, #3B86FF);
+        box-shadow: 0 6px 16px rgba(29,107,243,0.35);
     }
-    [data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) * {
-        color: #FFFFFF !important;
-        font-weight: 600;
-    }
-    [data-testid="stSidebar"] div[role="radiogroup"] label p { font-size: 0.95rem; }
+    [data-testid="stSidebar"] div[role="radiogroup"] label p { font-size: 0.97rem; font-weight: 600; }
 
-    .side-note { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+    [data-testid="stSidebar"] [data-testid="stExpander"] {
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 10px;
+    }
+    [data-testid="stSidebar"] [data-baseweb="select"] > div {
+        background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2);
+    }
+
+    .mode-box {
+        background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 12px; padding: 4px 12px; margin-top: 6px;
+    }
+    .secure-card {
+        background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+        border-radius: 14px; padding: 16px 12px; text-align: center; margin-top: 14px;
+    }
+    .secure-card .big { font-size: 1.6rem; }
+    .secure-card .t { font-size: 0.86rem; font-weight: 600; margin-top: 4px; }
+    .secure-card .s { font-size: 0.74rem; opacity: 0.75; margin-top: 2px; }
+    .side-note { font-size: 0.72rem; opacity: 0.7; line-height: 1.5; margin-top: 12px; }
 
     /* ---------- Page header ---------- */
     .page-head {
-        display: flex; align-items: flex-end; justify-content: space-between;
+        display: flex; align-items: center; justify-content: space-between;
         gap: 16px; flex-wrap: wrap; margin-bottom: 20px;
     }
-    .page-title { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
-    .page-sub { font-size: 0.95rem; color: var(--muted); margin-top: 4px; }
-    .head-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
+    .page-title { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; color: var(--text); }
+    .page-sub { font-size: 0.92rem; color: var(--muted); margin-top: 4px; }
+    .head-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .pill {
-        display: inline-flex; align-items: center; gap: 7px;
-        padding: 5px 11px; border-radius: 999px;
-        font-size: 0.8rem; font-weight: 500;
-        border: 1px solid var(--line); background: #FFFFFF; color: var(--muted);
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 8px 14px; border-radius: 12px; font-size: 0.82rem; font-weight: 600;
+        background: var(--card); border: 1px solid var(--line); color: var(--text);
+        box-shadow: 0 2px 10px var(--shadow);
     }
-    .pill.ok { background: var(--green-bg); color: var(--green); border-color: #BFDECC; }
-    .pill.warn { background: var(--amber-bg); color: var(--amber); border-color: #EBD3A4; }
-    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .pill.ok .dot { color: var(--green); }
+    .pill.warn .dot { color: var(--amber); }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
 
-    /* ---------- Stat strip ---------- */
-    .stat-strip {
-        display: grid; grid-template-columns: repeat(4, 1fr);
-        background: var(--card); border: 1px solid var(--line); border-radius: 10px;
-        margin-bottom: 22px;
+    /* ---------- KPI cards ---------- */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
+    @media (max-width: 1000px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+        display: flex; align-items: center; gap: 14px;
+        padding: 16px 18px; border-radius: 16px;
+        border: 1px solid var(--line); box-shadow: 0 4px 16px var(--shadow);
     }
-    .stat { padding: 16px 20px; border-right: 1px solid var(--line); }
-    .stat:last-child { border-right: none; }
-    .stat-value {
-        font-family: 'IBM Plex Mono', monospace; font-size: 1.65rem; font-weight: 500;
-        letter-spacing: -0.02em; line-height: 1.1;
+    .kpi.k1 { background: var(--k1); } .kpi.k2 { background: var(--k2); }
+    .kpi.k3 { background: var(--k3); } .kpi.k4 { background: var(--k4); }
+    .kpi-icon {
+        width: 54px; height: 54px; border-radius: 50%; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center; font-size: 1.5rem;
     }
-    .stat-label { font-size: 0.86rem; font-weight: 600; margin-top: 6px; }
-    .stat-sub { font-size: 0.8rem; color: var(--muted); margin-top: 1px; }
-    @media (max-width: 900px) {
-        .stat-strip { grid-template-columns: repeat(2, 1fr); }
-        .stat:nth-child(2) { border-right: none; }
-        .stat:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-    }
+    .k1 .kpi-icon { background: var(--i1); } .k2 .kpi-icon { background: var(--i2); }
+    .k3 .kpi-icon { background: var(--i3); } .k4 .kpi-icon { background: var(--i4); }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; color: var(--text); }
+    .kpi-label { font-size: 0.84rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
+    .kpi-sub { font-size: 0.8rem; font-weight: 700; color: var(--green); margin-top: 3px; }
 
-    /* ---------- Panels (real Streamlit bordered containers) ---------- */
-    [data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"] .panel-title) {
+    /* ---------- Panels with blue header bars ---------- */
+    [data-testid="stVerticalBlockBorderWrapper"]:has(.panel-head) {
         background: var(--card);
         border: 1px solid var(--line);
-        border-radius: 10px;
-        padding: 6px 8px 10px 8px;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 26px var(--shadow);
     }
-    .panel-title {
-        display: flex; justify-content: space-between; align-items: baseline;
-        font-size: 1.05rem; font-weight: 600; margin-bottom: 4px;
+    .panel-head {
+        margin: -1rem -1rem 0.2rem -1rem;
+        padding: 13px 18px;
+        background: linear-gradient(90deg, var(--head1) 0%, var(--head2) 100%);
+        color: #FFFFFF;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
-    .panel-title span { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+    .ph-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.02rem; }
+    .ph-icon {
+        width: 30px; height: 30px; border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: rgba(255,255,255,0.95); font-size: 0.95rem;
+    }
+    .ph-icon.green { background: #22C07A; }
+    .ph-right { font-size: 0.8rem; opacity: 0.92; }
+    .ph-right.chip {
+        background: #1FAE72; color: #FFFFFF; opacity: 1; font-weight: 600;
+        padding: 4px 12px; border-radius: 999px;
+    }
+    .sub-head { font-weight: 700; font-size: 0.95rem; color: var(--text); display: flex; align-items: center; gap: 8px; }
+    .sub-head .tick { color: var(--green); }
 
     /* ---------- Badges & notes ---------- */
-    .badge {
-        display: inline-block; padding: 3px 10px; border-radius: 6px;
-        font-size: 0.8rem; font-weight: 600;
-    }
-    .badge.reviewed { background: var(--green-bg); color: var(--green); }
-    .badge.ready { background: var(--blue-bg); color: var(--blue); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; }
+    .badge.reviewed, .badge.sharp { background: var(--green-bg); color: var(--green); }
+    .badge.ready { background: var(--blue-bg); color: var(--accent); }
     .badge.needs { background: var(--amber-bg); color: var(--amber); }
-    .badge.sharp { background: var(--green-bg); color: var(--green); }
     .badge.soft { background: var(--red-bg); color: var(--red); }
 
     .record-meta {
         display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-        font-size: 0.84rem; color: var(--muted); margin: 6px 0 10px 0;
+        font-size: 0.84rem; color: var(--muted); margin: 2px 0 6px 0;
     }
+    .record-meta strong { color: var(--text); }
 
-    .note {
-        border-radius: 8px; padding: 10px 14px; margin-bottom: 12px;
-        font-size: 0.88rem; line-height: 1.5;
-    }
-    .note.warn { background: var(--amber-bg); color: var(--amber); border-left: 3px solid #D9A441; }
-    .note.ok { background: var(--green-bg); color: var(--green); border-left: 3px solid var(--green); }
+    .note { border-radius: 10px; padding: 11px 15px; margin-bottom: 12px; font-size: 0.88rem; line-height: 1.5; }
+    .note.warn { background: var(--amber-bg); border: 1px solid var(--amber); }
+    .note.ok { background: var(--green-bg); border: 1px solid var(--green); font-weight: 600; }
     .note ul { margin: 4px 0 0 0; padding-left: 18px; }
-    .note strong { font-weight: 600; }
+    .note.warn, .note.warn li, .note.warn strong { color: var(--amber) !important; }
+    .note.ok, .note.ok strong { color: var(--green) !important; }
+
+    .empty {
+        border: 1.5px dashed var(--line); border-radius: 12px; background: var(--soft);
+        padding: 26px 20px; text-align: center; color: var(--muted); font-size: 0.9rem; line-height: 1.6;
+    }
+    .empty strong { display: block; color: var(--text); font-size: 1rem; margin-bottom: 4px; }
 
     /* ---------- Inputs ---------- */
-    .stTextInput input, .stNumberInput input {
-        border-radius: 8px;
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.92rem;
+    [data-testid="stTextInput"] [data-baseweb="input"],
+    [data-testid="stNumberInput"] [data-baseweb="input"] {
+        background: var(--input); border: 1px solid var(--line); border-radius: 10px;
     }
-    .stTextInput label p, .stNumberInput label p, .stSelectbox label p {
-        font-size: 0.84rem; font-weight: 600; color: var(--ink);
+    [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input {
+        background: transparent; color: var(--text);
+        font-family: 'IBM Plex Mono', monospace; font-size: 0.92rem;
     }
+    [data-testid="stNumberInput"] button { background: var(--soft); color: var(--text); }
+    [data-testid="stNumberInput"] button svg { fill: var(--text); }
+    [data-testid="stMain"] [data-baseweb="select"] > div {
+        background: var(--input); border-color: var(--line); color: var(--text); border-radius: 10px;
+    }
+    [data-testid="stMain"] [data-baseweb="select"] svg { fill: var(--muted); }
+    [data-baseweb="popover"] [data-baseweb="menu"],
+    [data-baseweb="popover"] ul[role="listbox"] { background: var(--card) !important; }
+    [data-baseweb="popover"] li { color: var(--text) !important; background: transparent !important; }
+    [data-baseweb="popover"] li:hover { background: var(--blue-bg) !important; }
+    [data-baseweb="tag"] { background: var(--accent) !important; }
+    [data-baseweb="tag"] * { color: #FFFFFF !important; }
+
     [data-testid="stFileUploaderDropzone"] {
-        background: #FAFBF8;
-        border: 1.5px dashed #AEB5A5;
-        border-radius: 10px;
+        background: var(--soft); border: 1.5px dashed var(--accent); border-radius: 12px;
     }
+    [data-testid="stFileUploaderDropzone"] * { color: var(--muted); }
+    [data-testid="stFileUploaderDropzone"] button {
+        background: var(--accent); border: none; border-radius: 999px;
+    }
+    [data-testid="stFileUploaderDropzone"] button * { color: #FFFFFF !important; }
+    [data-testid="stFileUploaderFile"] * { color: var(--text); }
+    [data-testid="stImage"] img { border-radius: 10px; border: 1px solid var(--line); }
 
     /* ---------- Buttons ---------- */
     .stButton > button, .stDownloadButton > button, [data-testid="stFormSubmitButton"] > button {
-        border-radius: 8px; font-weight: 600; border: 1px solid var(--line);
+        border-radius: 10px; font-weight: 700; background: var(--card);
+        border: 1px solid var(--line); color: var(--text);
     }
+    .stButton > button p, .stDownloadButton > button p { color: var(--text); }
     button[kind^="primary"] {
-        background: var(--green) !important;
-        border-color: var(--green) !important;
-        color: #FFFFFF !important;
+        background: linear-gradient(90deg, #1D6BF3, #3B86FF) !important;
+        border: none !important; color: #FFFFFF !important;
+        box-shadow: 0 6px 16px rgba(29,107,243,0.3);
     }
-    button[kind^="primary"]:hover { background: #17593B !important; border-color: #17593B !important; }
+    button[kind^="primary"] * { color: #FFFFFF !important; }
 
-    /* ---------- Tabs ---------- */
-    .stTabs [data-baseweb="tab"] { font-weight: 600; }
-    .stTabs [aria-selected="true"] { color: var(--green); }
-    .stTabs [data-baseweb="tab-highlight"] { background-color: var(--green); }
-
-    /* ---------- Empty state ---------- */
-    .empty {
-        border: 1.5px dashed #C9CEC0; border-radius: 10px;
-        padding: 28px 20px; text-align: center; color: var(--muted); font-size: 0.92rem;
-        line-height: 1.6;
-    }
-    .empty strong { display: block; color: var(--ink); font-size: 1rem; margin-bottom: 4px; }
+    /* ---------- Tabs, metrics, code ---------- */
+    .stTabs [data-baseweb="tab"] { font-weight: 700; }
+    .stTabs [data-baseweb="tab"] p { color: var(--muted); }
+    .stTabs [aria-selected="true"] p { color: var(--accent); }
+    .stTabs [data-baseweb="tab-highlight"] { background-color: var(--accent); }
+    .stTabs [data-baseweb="tab-border"] { background-color: var(--line); }
+    [data-testid="stMetricValue"], [data-testid="stMetricLabel"] * { color: var(--text); }
+    [data-testid="stCode"] pre, [data-testid="stCode"] code { background: var(--soft); color: var(--text); }
 </style>
 """
-st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+st.markdown(THEME_VARS + BASE_CSS, unsafe_allow_html=True)
+if st.session_state.dark_mode:
+    st.markdown(DARK_EXTRA, unsafe_allow_html=True)
 
 # ---------------------------------------------------------------------------
 # Schema & Validation
@@ -520,15 +607,28 @@ def to_xlsx_bytes(df: pd.DataFrame) -> bytes:
 # UI helpers
 # ---------------------------------------------------------------------------
 STATUS_CLASS = {"Reviewed": "reviewed", "Ready for review": "ready", "Needs review": "needs"}
+NAV_ITEMS = ["Dashboard", "Scanner & Review", "Records & Export", "Settings", "Help"]
+NAV_ICONS = {
+    "Dashboard": "🏠",
+    "Scanner & Review": "🔍",
+    "Records & Export": "📁",
+    "Settings": "⚙️",
+    "Help": "❓",
+}
 
 
 def status_badge(status: str) -> str:
     return f'<span class="badge {STATUS_CLASS.get(status, "needs")}">{status}</span>'
 
 
-def panel_title(title: str, hint: str = "") -> None:
-    hint_html = f"<span>{hint}</span>" if hint else ""
-    st.markdown(f'<div class="panel-title">{title}{hint_html}</div>', unsafe_allow_html=True)
+def panel_head(title: str, icon: str = "☁️", right: str = "", chip: bool = False, green_icon: bool = False) -> None:
+    icon_cls = "ph-icon green" if green_icon else "ph-icon"
+    right_cls = "ph-right chip" if chip else "ph-right"
+    right_html = f'<span class="{right_cls}">{right}</span>' if right else ""
+    st.markdown(
+        f'<div class="panel-head"><div class="ph-left"><span class="{icon_cls}">{icon}</span>{title}</div>{right_html}</div>',
+        unsafe_allow_html=True,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -558,8 +658,18 @@ with st.sidebar:
     st.markdown(
         """
         <div class="brand">
-            <div class="brand-name">🏦 Qlear AI</div>
-            <div class="brand-tag">Read, check and export NIFT cheques</div>
+            <svg width="42" height="42" viewBox="0 0 42 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3" y="5" width="30" height="32" rx="6" fill="#FFFFFF"/>
+                <rect x="9" y="12" width="14" height="3" rx="1.5" fill="#1D6BF3"/>
+                <rect x="9" y="19" width="18" height="3" rx="1.5" fill="#9DB8EC"/>
+                <rect x="9" y="26" width="10" height="3" rx="1.5" fill="#9DB8EC"/>
+                <circle cx="31" cy="29" r="9" fill="#1D6BF3" stroke="#0A1F4D" stroke-width="2"/>
+                <path d="M26.8 29.2l3 3 5-5.6" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div>
+                <div class="brand-name">Qlear <span class="ai">AI</span></div>
+                <div class="brand-tag">Read • Extract • Export</div>
+            </div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -567,21 +677,29 @@ with st.sidebar:
 
     nav_page = st.radio(
         "Navigation",
-        ["Dashboard", "Scanner & Review", "Records & Export", "Settings", "Help"],
+        NAV_ITEMS,
+        format_func=lambda x: f"{NAV_ICONS[x]}  {x}",
         label_visibility="collapsed",
     )
 
     st.write("")
+    st.toggle("🌙  Night mode", key="dark_mode", help="Switch between day and night appearance.")
+
     with st.expander("Processing options"):
         selected_model = st.selectbox("Vision model", GROQ_VISION_MODELS, index=0)
         enhance_img = st.toggle("Enhance image before reading", value=True,
                                 help="Applies OpenCV contrast and noise cleanup.")
         mask_acc_toggle = st.toggle("Mask account numbers in tables and exports", value=True)
 
-    st.write("")
     st.markdown(
-        '<div class="side-note">Team 58, Cohort 12<br/>'
-        "Review prototype. Not an official NIFT clearing service.</div>",
+        """
+        <div class="secure-card">
+            <div class="big">🛡️</div>
+            <div class="t">Secure • Accurate • Fast</div>
+            <div class="s">Powered by AI</div>
+        </div>
+        <div class="side-note">Team 58, Cohort 12. Review prototype, not an official NIFT clearing service.</div>
+        """,
         unsafe_allow_html=True,
     )
 
@@ -589,16 +707,16 @@ with st.sidebar:
 # Page header
 # ---------------------------------------------------------------------------
 PAGE_TITLES = {
-    "Dashboard": ("Dashboard", "Upload a cheque, check the extracted fields, then export."),
-    "Scanner & Review": ("Scanner & Review", "Read cheque images and confirm each field against the original."),
-    "Records & Export": ("Records & Export", "Filter this session's cheques and download them."),
-    "Settings": ("Settings", "How this workspace handles your data."),
-    "Help": ("About Qlear AI", "What this prototype does and what it does not."),
+    "Dashboard": ("👋 Welcome to Qlear AI", "Upload a cheque image and get instant, accurate results"),
+    "Scanner & Review": ("Scanner & Review", "Read cheque images and confirm each field against the original"),
+    "Records & Export": ("Records & Export", "Filter this session's cheques and download them"),
+    "Settings": ("Settings", "How this workspace handles your data"),
+    "Help": ("About Qlear AI", "What this prototype does and what it does not"),
 }
 title, subtitle = PAGE_TITLES[nav_page]
-now_str = datetime.now().strftime("%d %b %Y, %I:%M %p")
+now_str = datetime.now().strftime("%b %d, %Y, %I:%M %p")
 if groq_api_key:
-    status_html = '<span class="pill ok"><span class="dot"></span>Groq connected</span>'
+    status_html = '<span class="pill ok"><span class="dot"></span>Online</span>'
 else:
     status_html = '<span class="pill warn"><span class="dot"></span>Groq key not configured</span>'
 
@@ -611,7 +729,7 @@ st.markdown(
         </div>
         <div class="head-meta">
             {status_html}
-            <span class="pill">{now_str}</span>
+            <span class="pill">🗓️ {now_str}</span>
         </div>
     </div>
     """,
@@ -619,11 +737,11 @@ st.markdown(
 )
 
 # ---------------------------------------------------------------------------
-# Stat strip (dashboard only)
+# KPI cards (dashboard only)
 # ---------------------------------------------------------------------------
 total_processed = len(st.session_state.records)
 reviewed_count = sum(1 for r in st.session_state.records if r.review_status == "Reviewed")
-accuracy_pct = f"{(reviewed_count / total_processed * 100):.0f}%" if total_processed else "—"
+accuracy_pct = f"{(reviewed_count / total_processed * 100):.1f}%" if total_processed else "—"
 avg_latency = (
     f"{sum(r.latency_sec for r in st.session_state.records) / total_processed:.1f}s"
     if total_processed
@@ -633,26 +751,38 @@ avg_latency = (
 if nav_page == "Dashboard":
     st.markdown(
         f"""
-        <div class="stat-strip">
-            <div class="stat">
-                <div class="stat-value">{total_processed}</div>
-                <div class="stat-label">Cheques processed</div>
-                <div class="stat-sub">This session</div>
+        <div class="kpi-row">
+            <div class="kpi k1">
+                <div class="kpi-icon">📄</div>
+                <div>
+                    <div class="kpi-value">{total_processed}</div>
+                    <div class="kpi-label">Total cheques processed</div>
+                    <div class="kpi-sub">{reviewed_count} reviewed</div>
+                </div>
             </div>
-            <div class="stat">
-                <div class="stat-value">{accuracy_pct}</div>
-                <div class="stat-label">Confirmed by a person</div>
-                <div class="stat-sub">{reviewed_count} of {total_processed} records</div>
+            <div class="kpi k2">
+                <div class="kpi-icon">✅</div>
+                <div>
+                    <div class="kpi-value">{accuracy_pct}</div>
+                    <div class="kpi-label">Confirmation rate</div>
+                    <div class="kpi-sub">Human-verified records</div>
+                </div>
             </div>
-            <div class="stat">
-                <div class="stat-value">{avg_latency}</div>
-                <div class="stat-label">Average read time</div>
-                <div class="stat-sub">Per cheque</div>
+            <div class="kpi k3">
+                <div class="kpi-icon">⏱️</div>
+                <div>
+                    <div class="kpi-value">{avg_latency}</div>
+                    <div class="kpi-label">Avg. processing time</div>
+                    <div class="kpi-sub">Per cheque</div>
+                </div>
             </div>
-            <div class="stat">
-                <div class="stat-value">{st.session_state.exports_count}</div>
-                <div class="stat-label">Single-record exports</div>
-                <div class="stat-sub">CSV and XLSX</div>
+            <div class="kpi k4">
+                <div class="kpi-icon">📥</div>
+                <div>
+                    <div class="kpi-value">{st.session_state.exports_count}</div>
+                    <div class="kpi-label">Reports exported</div>
+                    <div class="kpi-sub">CSV and XLSX</div>
+                </div>
             </div>
         </div>
         """,
@@ -668,7 +798,7 @@ if nav_page in ("Dashboard", "Scanner & Review"):
     # ---------------- Left: upload & preview ----------------
     with col_left:
         with st.container(border=True):
-            panel_title("Upload cheque", "JPG, PNG or WEBP")
+            panel_head("Upload Cheque", "☁️", "Supports: JPG, PNG, WEBP")
 
             batch_mode = st.toggle("Upload several cheques at once", value=False)
             uploaded_files = st.file_uploader(
@@ -692,7 +822,11 @@ if nav_page in ("Dashboard", "Scanner & Review"):
                 quality_cls = "sharp" if current_info["quality_flag"] == "Sharp" else "soft"
                 extra = f" +{len(files_list) - 1} more queued" if len(files_list) > 1 else ""
                 st.markdown(
-                    f'<div class="record-meta"><strong style="color:var(--ink)">{primary_file.name}</strong>'
+                    '<div class="sub-head"><span class="tick">●</span> Cheque preview</div>',
+                    unsafe_allow_html=True,
+                )
+                st.markdown(
+                    f'<div class="record-meta"><strong>{primary_file.name}</strong>'
                     f'<span class="badge {quality_cls}">{current_info["quality_flag"]}</span>'
                     f'<span>{current_info["width"]}×{current_info["height"]} px, {current_info["size_kb"]} KB{extra}</span></div>',
                     unsafe_allow_html=True,
@@ -701,11 +835,11 @@ if nav_page in ("Dashboard", "Scanner & Review"):
 
                 b1, b2 = st.columns([1, 2])
                 with b1:
-                    clear_clicked = st.button("Clear", use_container_width=True)
+                    clear_clicked = st.button("🗑️ Clear", use_container_width=True)
                 with b2:
                     n = len(files_list)
                     process_clicked = st.button(
-                        "Read cheque" if n == 1 else f"Read {n} cheques",
+                        "▶ Process Cheque" if n == 1 else f"▶ Process {n} Cheques",
                         type="primary",
                         use_container_width=True,
                     )
@@ -751,7 +885,13 @@ if nav_page in ("Dashboard", "Scanner & Review"):
     # ---------------- Right: extracted details ----------------
     with col_right:
         with st.container(border=True):
-            panel_title("Extracted details", "Check each field against the image")
+            if st.session_state.records:
+                active = st.session_state.records[
+                    min(st.session_state.active_record_idx, len(st.session_state.records) - 1)
+                ]
+                panel_head("Extracted Cheque Details", "✓", active.review_status, chip=True, green_icon=True)
+            else:
+                panel_head("Extracted Cheque Details", "✓", "Waiting for a cheque", green_icon=True)
 
             if st.session_state.records:
                 rec_options = [f"{r.record_id} — {r.file_name} ({r.review_status})" for r in st.session_state.records]
@@ -764,13 +904,7 @@ if nav_page in ("Dashboard", "Scanner & Review"):
                 st.session_state.active_record_idx = selected_idx
                 rec = st.session_state.records[selected_idx]
 
-                st.markdown(
-                    f'<div class="record-meta">{status_badge(rec.review_status)}'
-                    f"<span>Read in {rec.latency_sec}s at {rec.processed_at}</span></div>",
-                    unsafe_allow_html=True,
-                )
-
-                tab_details, tab_info, tab_export = st.tabs(["Details", "Image info", "Export"])
+                tab_details, tab_info, tab_export = st.tabs(["📋 Details", "🖼️ Image Info", "📤 Export Options"])
 
                 with tab_details:
                     if rec.validation_warnings:
@@ -778,11 +912,6 @@ if nav_page in ("Dashboard", "Scanner & Review"):
                         count = len(rec.validation_warnings)
                         st.markdown(
                             f'<div class="note warn"><strong>{count} thing{"s" if count != 1 else ""} to check</strong><ul>{items}</ul></div>',
-                            unsafe_allow_html=True,
-                        )
-                    else:
-                        st.markdown(
-                            '<div class="note ok"><strong>All checks passed.</strong> Confirm the fields against the image to finish.</div>',
                             unsafe_allow_html=True,
                         )
 
@@ -820,7 +949,7 @@ if nav_page in ("Dashboard", "Scanner & Review"):
                             value=(rec.review_status == "Reviewed"),
                         )
 
-                        saved = st.form_submit_button("Save record", type="primary", use_container_width=True)
+                        saved = st.form_submit_button("💾 Save & Confirm Record", type="primary", use_container_width=True)
                         if saved:
                             rec.bank_name = bank_name
                             rec.cheque_number = cheque_number
@@ -841,10 +970,15 @@ if nav_page in ("Dashboard", "Scanner & Review"):
                             st.session_state.flash = f"{rec.record_id} saved ({rec.review_status})."
                             st.rerun()
 
+                    st.markdown(
+                        f'<div class="note ok">✓ Cheque data extracted in {rec.latency_sec} seconds. Status: {rec.review_status}</div>',
+                        unsafe_allow_html=True,
+                    )
+
                 with tab_info:
                     if rec.image_info:
                         i1, i2 = st.columns(2)
-                        i1.metric("Size", f'{rec.image_info["width"]}×{rec.image_info["height"]} px')
+                        i1.metric("Dimensions", f'{rec.image_info["width"]}×{rec.image_info["height"]} px')
                         i2.metric("File size", f'{rec.image_info["size_kb"]} KB')
                         i3, i4 = st.columns(2)
                         i3.metric("Focus", rec.image_info["quality_flag"])
@@ -861,7 +995,7 @@ if nav_page in ("Dashboard", "Scanner & Review"):
                     c1, c2 = st.columns(2)
                     with c1:
                         if st.download_button(
-                            "Download CSV",
+                            "⬇️ Download CSV",
                             data=df_single.to_csv(index=False).encode("utf-8-sig"),
                             file_name=f"{rec.record_id}.csv",
                             mime="text/csv",
@@ -870,7 +1004,7 @@ if nav_page in ("Dashboard", "Scanner & Review"):
                             st.session_state.exports_count += 1
                     with c2:
                         if st.download_button(
-                            "Download XLSX",
+                            "⬇️ Download XLSX",
                             data=to_xlsx_bytes(df_single),
                             file_name=f"{rec.record_id}.xlsx",
                             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -880,7 +1014,7 @@ if nav_page in ("Dashboard", "Scanner & Review"):
             else:
                 st.markdown(
                     '<div class="empty"><strong>Nothing to review yet</strong>'
-                    "Upload a cheque and choose <em>Read cheque</em>. Extracted fields appear here for you to check.</div>",
+                    "Upload a cheque and choose <em>Process Cheque</em>. Extracted fields appear here for you to check.</div>",
                     unsafe_allow_html=True,
                 )
 
@@ -888,7 +1022,7 @@ if nav_page in ("Dashboard", "Scanner & Review"):
     if nav_page == "Dashboard" and st.session_state.records:
         st.write("")
         with st.container(border=True):
-            panel_title("Recent records", "Latest five")
+            panel_head("Recent Records", "🕘", "Latest five")
             recent = build_dataframe(st.session_state.records[-5:][::-1], mask_accounts=mask_acc_toggle)
             st.dataframe(
                 recent[["Record ID", "Payee Name", "Amount (PKR)", "Review Status"]],
@@ -900,7 +1034,7 @@ elif nav_page == "Records & Export":
     if st.session_state.records:
         all_statuses = ["Needs review", "Ready for review", "Reviewed"]
         with st.container(border=True):
-            panel_title("Records", f"{len(st.session_state.records)} in this session")
+            panel_head("Records", "📁", f"{len(st.session_state.records)} in this session")
             status_filter = st.multiselect("Show status", all_statuses, default=all_statuses)
             filtered = [r for r in st.session_state.records if r.review_status in status_filter]
             df_all = build_dataframe(filtered, mask_accounts=mask_acc_toggle)
@@ -909,7 +1043,7 @@ elif nav_page == "Records & Export":
             c1, c2, _ = st.columns([1, 1, 2])
             with c1:
                 st.download_button(
-                    "Download CSV",
+                    "⬇️ Download CSV",
                     data=df_all.to_csv(index=False).encode("utf-8-sig"),
                     file_name="qlear_ai_records.csv",
                     mime="text/csv",
@@ -918,7 +1052,7 @@ elif nav_page == "Records & Export":
                 )
             with c2:
                 st.download_button(
-                    "Download XLSX",
+                    "⬇️ Download XLSX",
                     data=to_xlsx_bytes(df_all),
                     file_name="qlear_ai_records.xlsx",
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -934,7 +1068,7 @@ elif nav_page == "Records & Export":
 
 elif nav_page == "Settings":
     with st.container(border=True):
-        panel_title("Workspace and security")
+        panel_head("Workspace & Security", "⚙️")
         st.markdown(
             """
             - **Provider:** Groq Cloud Vision API (JSON mode)
@@ -944,7 +1078,7 @@ elif nav_page == "Settings":
             """
         )
         st.write("")
-        if st.button("Clear session records"):
+        if st.button("🗑️ Clear session records"):
             st.session_state.records = []
             st.session_state.active_record_idx = 0
             st.session_state.flash = "Session records cleared."
@@ -952,7 +1086,7 @@ elif nav_page == "Settings":
 
 else:
     with st.container(border=True):
-        panel_title("About Qlear AI")
+        panel_head("About Qlear AI", "❓")
         st.markdown(
             """
             **Qlear AI** is a prototype for the **AI-Powered NIFT Cheque Reader** PRD (Team 58, Pak Angels Cohort 12).
@@ -967,3 +1101,4 @@ else:
             **What it does not do:** clear cheques, verify MICR magnetic ink, or authenticate signatures.
             """
         )
+
