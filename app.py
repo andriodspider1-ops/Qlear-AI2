@@ -36,7 +36,7 @@ THEMES = {
         "scheme": "light",
         "bg1": "#E8EFFC", "bg2": "#F6F9FE",
         "card": "#FFFFFF", "text": "#0F1B3D", "muted": "#5B6B8C",
-        "line": "#D8E2F4", "input": "#FFFFFF", "soft": "#F2F6FE",
+        "line": "#D8E2F4", "field": "#AEBFE0", "input": "#FFFFFF", "soft": "#F2F6FE",
         "accent": "#1D6BF3", "head1": "#0F3F94", "head2": "#1B5FD1",
         "side1": "#0A1F4D", "side2": "#0D2D6E",
         "green": "#0E8A5E", "green-bg": "#E2F6EC",
@@ -50,7 +50,7 @@ THEMES = {
         "scheme": "dark",
         "bg1": "#080E1D", "bg2": "#0E1730",
         "card": "#111B33", "text": "#E7EDFB", "muted": "#9AA9CA",
-        "line": "#22325A", "input": "#0B1530", "soft": "#0D1833",
+        "line": "#22325A", "field": "#4A6199", "input": "#0B1530", "soft": "#0D1833",
         "accent": "#3B82F6", "head1": "#123A86", "head2": "#1D63D8",
         "side1": "#050A18", "side2": "#091431",
         "green": "#34D399", "green-bg": "rgba(52, 211, 153, 0.14)",
@@ -242,20 +242,31 @@ BASE_CSS = """
     .empty strong { display: block; color: var(--text); font-size: 1rem; margin-bottom: 4px; }
 
     /* ---------- Inputs ---------- */
+    [data-testid="stWidgetLabel"] p { font-weight: 600; font-size: 0.86rem; }
     [data-testid="stTextInput"] [data-baseweb="input"],
     [data-testid="stNumberInput"] [data-baseweb="input"] {
-        background: var(--input); border: 1px solid var(--line); border-radius: 10px;
+        background: var(--input) !important; border: 1.5px solid var(--field); border-radius: 10px;
     }
+    [data-testid="stTextInput"] [data-baseweb="base-input"],
+    [data-testid="stNumberInput"] [data-baseweb="base-input"] { background: transparent !important; }
     [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input {
-        background: transparent; color: var(--text);
-        font-family: 'IBM Plex Mono', monospace; font-size: 0.92rem;
+        background: transparent !important;
+        color: var(--text) !important;
+        -webkit-text-fill-color: var(--text) !important;
+        font-family: 'IBM Plex Mono', monospace; font-size: 0.92rem; font-weight: 500;
     }
-    [data-testid="stNumberInput"] button { background: var(--soft); color: var(--text); }
+    [data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
+    [data-testid="stNumberInput"] [data-baseweb="input"]:focus-within { border-color: var(--accent); }
+    [data-testid="stNumberInput"] button { background: var(--soft) !important; color: var(--text) !important; }
     [data-testid="stNumberInput"] button svg { fill: var(--text); }
     [data-testid="stMain"] [data-baseweb="select"] > div {
-        background: var(--input); border-color: var(--line); color: var(--text); border-radius: 10px;
+        background: var(--input) !important; border: 1.5px solid var(--field); border-radius: 10px;
     }
+    [data-testid="stMain"] [data-baseweb="select"] * { color: var(--text) !important; }
+    [data-testid="stMain"] [data-baseweb="select"] [data-baseweb="tag"] * { color: #FFFFFF !important; }
     [data-testid="stMain"] [data-baseweb="select"] svg { fill: var(--muted); }
+    [data-testid="stCheckbox"] p, [data-testid="stToggle"] p { color: var(--text); }
+    [data-testid="stForm"] { background: transparent; }
     [data-baseweb="popover"] [data-baseweb="menu"],
     [data-baseweb="popover"] ul[role="listbox"] { background: var(--card) !important; }
     [data-baseweb="popover"] li { color: var(--text) !important; background: transparent !important; }
@@ -1101,4 +1112,5 @@ else:
             **What it does not do:** clear cheques, verify MICR magnetic ink, or authenticate signatures.
             """
         )
+
 
