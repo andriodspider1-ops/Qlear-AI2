@@ -130,9 +130,6 @@ BASE_CSS = """
         border: 1px solid rgba(255,255,255,0.14);
         border-radius: 10px;
     }
-    [data-testid="stSidebar"] [data-baseweb="select"] > div {
-        background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2);
-    }
 
     .mode-box {
         background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
@@ -243,28 +240,66 @@ BASE_CSS = """
 
     /* ---------- Inputs ---------- */
     [data-testid="stWidgetLabel"] p { font-weight: 600; font-size: 0.86rem; }
+
+    /* every layer of a text / number input gets the theme background */
+    [data-testid="stTextInputRootElement"],
+    [data-testid="stNumberInputContainer"],
     [data-testid="stTextInput"] [data-baseweb="input"],
-    [data-testid="stNumberInput"] [data-baseweb="input"] {
-        background: var(--input) !important; border: 1.5px solid var(--field); border-radius: 10px;
-    }
     [data-testid="stTextInput"] [data-baseweb="base-input"],
-    [data-testid="stNumberInput"] [data-baseweb="base-input"] { background: transparent !important; }
+    [data-testid="stNumberInput"] [data-baseweb="input"],
+    [data-testid="stNumberInput"] [data-baseweb="base-input"] {
+        background: var(--input) !important;
+        background-color: var(--input) !important;
+    }
+    /* one visible border, on the outer wrapper only */
+    [data-testid="stTextInputRootElement"],
+    [data-testid="stNumberInputContainer"] {
+        border: 1.5px solid var(--field) !important; border-radius: 10px !important;
+    }
+    [data-testid="stTextInput"] [data-baseweb="input"],
+    [data-testid="stTextInput"] [data-baseweb="base-input"],
+    [data-testid="stNumberInput"] [data-baseweb="input"],
+    [data-testid="stNumberInput"] [data-baseweb="base-input"] { border-color: transparent !important; }
+    [data-testid="stTextInputRootElement"]:focus-within,
+    [data-testid="stNumberInputContainer"]:focus-within { border-color: var(--accent) !important; }
+
     [data-testid="stTextInput"] input, [data-testid="stNumberInput"] input {
         background: transparent !important;
         color: var(--text) !important;
         -webkit-text-fill-color: var(--text) !important;
+        caret-color: var(--text);
         font-family: 'IBM Plex Mono', monospace; font-size: 0.92rem; font-weight: 500;
     }
-    [data-testid="stTextInput"] [data-baseweb="input"]:focus-within,
-    [data-testid="stNumberInput"] [data-baseweb="input"]:focus-within { border-color: var(--accent); }
+    [data-testid="stTextInput"] input::placeholder { color: var(--muted) !important; -webkit-text-fill-color: var(--muted) !important; }
     [data-testid="stNumberInput"] button { background: var(--soft) !important; color: var(--text) !important; }
     [data-testid="stNumberInput"] button svg { fill: var(--text); }
-    [data-testid="stMain"] [data-baseweb="select"] > div {
-        background: var(--input) !important; border: 1.5px solid var(--field); border-radius: 10px;
+
+    /* dropdowns in the main area */
+    .stApp [data-baseweb="select"] > div,
+    .stApp [data-baseweb="select"] > div > div {
+        background: var(--input) !important; background-color: var(--input) !important;
     }
-    [data-testid="stMain"] [data-baseweb="select"] * { color: var(--text) !important; }
-    [data-testid="stMain"] [data-baseweb="select"] [data-baseweb="tag"] * { color: #FFFFFF !important; }
-    [data-testid="stMain"] [data-baseweb="select"] svg { fill: var(--muted); }
+    .stApp [data-baseweb="select"] > div {
+        border: 1.5px solid var(--field) !important; border-radius: 10px !important;
+    }
+    .stApp [data-baseweb="select"] * { color: var(--text) !important; -webkit-text-fill-color: var(--text) !important; }
+    .stApp [data-baseweb="select"] svg { fill: var(--muted) !important; }
+    .stApp [data-baseweb="select"] [data-baseweb="tag"],
+    .stApp [data-baseweb="select"] [data-baseweb="tag"] * {
+        background: var(--accent) !important; color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important;
+    }
+
+    /* dropdowns inside the navy sidebar stay translucent with white text */
+    .stApp [data-testid="stSidebar"] [data-baseweb="select"] > div,
+    .stApp [data-testid="stSidebar"] [data-baseweb="select"] > div > div {
+        background: rgba(255,255,255,0.10) !important; background-color: rgba(255,255,255,0.10) !important;
+    }
+    .stApp [data-testid="stSidebar"] [data-baseweb="select"] > div { border: 1px solid rgba(255,255,255,0.25) !important; }
+    .stApp [data-testid="stSidebar"] [data-baseweb="select"] * {
+        color: #FFFFFF !important; -webkit-text-fill-color: #FFFFFF !important;
+    }
+    .stApp [data-testid="stSidebar"] [data-baseweb="select"] svg { fill: #FFFFFF !important; }
+
     [data-testid="stCheckbox"] p, [data-testid="stToggle"] p { color: var(--text); }
     [data-testid="stForm"] { background: transparent; }
     [data-baseweb="popover"] [data-baseweb="menu"],
